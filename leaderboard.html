@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Рейтинг инвесторов - StudInvest</title>
+    
+    <!-- Стек для Premium UI -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@700;800&display=swap');
+        
+        :root {
+            --bg: #0F172A;
+            --card: #1E293B;
+            --accent: #3B82F6;
+            --gold: #F59E0B;
+            --silver: #94A3B8;
+            --bronze: #B45309;
+        }
+
+        body {
+            background-color: var(--bg);
+            font-family: 'Inter', sans-serif;
+            color: white;
+            background-image: radial-gradient(circle at 50% 0%, #1e293b 0%, #0f172a 100%);
+        }
+
+        .glass {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+        }
+
+        .podium-1 {
+            border: 2px solid var(--gold);
+            box-shadow: 0 0 30px rgba(245, 158, 11, 0.2);
+            transform: scale(1.1);
+            z-index: 10;
+        }
+        .podium-2 { border: 1px solid var(--silver); }
+        .podium-3 { border: 1px solid var(--bronze); }
+
+        .rank-up { color: #22C55E; font-size: 0.8rem; }
+        
+        .xp-bar-bg { height: 8px; background: #334155; border-radius: 10px; }
+        .xp-bar-fill { height: 100%; background: var(--accent); border-radius: 10px; transition: 1s ease-in-out; }
+
+        .tab-btn.active {
+            background: var(--accent);
+            color: white;
+        }
+
+        h1, h2, h3, .font-manrope { font-family: 'Manrope', sans-serif; font-weight: 800; }
+
+        .avatar-ring {
+            padding: 3px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, var(--gold), transparent);
+        }
+    </style>
+</head>
+<body class="pb-10">
+
+    <div class="container mx-auto px-4 pt-6">
+        <!-- Header -->
+        <div class="flex justify-between items-center mb-10">
+            <a href="/" class="glass px-4 py-2 text-sm flex items-center gap-2 hover:bg-slate-800 transition">
+                <i class="bi bi-chevron-left"></i> Дашборд
+            </a>
+            <h1 class="text-2xl">Лидеры сообщества</h1>
+            <div class="w-20"></div>
+        </div>
+
+        <!-- PODIUM TOP 3 -->
+        <div class="flex justify-center items-end gap-4 mb-16 mt-10">
+            <!-- RANK 2 -->
+            {% if users|length > 1 %}
+            <div class="text-center" data-aos="fade-up" data-aos-delay="100">
+                <div class="glass podium-2 p-4 mb-4 relative">
+                    <div class="w-16 h-16 bg-slate-700 rounded-full mx-auto mb-2 flex items-center justify-center text-xl font-bold border-2 border-slate-500">
+                        {{ users[1].full_name[0] }}
+                    </div>
+                    <p class="font-bold text-sm truncate w-24 mx-auto">{{ users[1].full_name.split()[0] }}</p>
+                    <p class="text-xs text-slate-400">{{ "{:,.0f}".format(users[1].portfolio * 10) }} XP</p>
+                    <div class="absolute -top-4 left-1/2 -translate-x-1/2 text-2xl">🥈</div>
+                </div>
+                <div class="h-16 bg-slate-800/50 rounded-t-lg w-full"></div>
+            </div>
+            {% endif %}
+
+            <!-- RANK 1 -->
+            <div class="text-center" data-aos="zoom-in">
+                <div class="glass podium-1 p-6 mb-4 relative scale-110">
+                    <div class="absolute -top-8 left-1/2 -translate-x-1/2 text-4xl animate-bounce">👑</div>
+                    <div class="avatar-ring mx-auto mb-3">
+                        <div class="w-20 h-20 bg-yellow-600 rounded-full flex items-center justify-center text-3xl font-bold border-4 border-yellow-400">
+                            {{ users[0].full_name[0] }}
+                        </div>
+                    </div>
+                    <p class="font-manrope text-lg">{{ users[0].full_name.split()[0] }}</p>
+                    <p class="text-sm font-bold text-yellow-500">{{ "{:,.0f}".format(users[0].portfolio * 10) }} XP</p>
+                </div>
+                <div class="h-24 bg-yellow-600/20 rounded-t-lg w-full border-t-2 border-yellow-500/50"></div>
+            </div>
+
+            <!-- RANK 3 -->
+            {% if users|length > 2 %}
+            <div class="text-center" data-aos="fade-up" data-aos-delay="200">
+                <div class="glass podium-3 p-4 mb-4 relative">
+                    <div class="w-16 h-16 bg-slate-700 rounded-full mx-auto mb-2 flex items-center justify-center text-xl font-bold border-2 border-orange-700">
+                        {{ users[2].full_name[0] }}
+                    </div>
+                    <p class="font-bold text-sm truncate w-24 mx-auto">{{ users[2].full_name.split()[0] }}</p>
+                    <p class="text-xs text-slate-400">{{ "{:,.0f}".format(users[2].portfolio * 10) }} XP</p>
+                    <div class="absolute -top-4 left-1/2 -translate-x-1/2 text-2xl">🥉</div>
+                </div>
+                <div class="h-12 bg-slate-800/50 rounded-t-lg w-full"></div>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            
+            <!-- LEFT: LEADERBOARD LIST -->
+            <div class="lg:col-span-8">
+                <!-- TABS -->
+                <div class="flex gap-2 mb-6 overflow-x-auto pb-2">
+                    <button class="tab-btn active glass px-4 py-2 text-xs font-bold uppercase tracking-wider">Сегодня</button>
+                    <button class="tab-btn glass px-4 py-2 text-xs font-bold uppercase tracking-wider opacity-50">Неделя</button>
+                    <button class="tab-btn glass px-4 py-2 text-xs font-bold uppercase tracking-wider opacity-50">Месяц</button>
+                    <button class="tab-btn glass px-4 py-2 text-xs font-bold uppercase tracking-wider opacity-50">Всё время</button>
+                </div>
+
+                <div class="glass overflow-hidden">
+                    {% for u in users[3:] %}
+                    <div class="flex items-center justify-between p-4 border-b border-slate-700/50 hover:bg-slate-800/30 transition group">
+                        <div class="flex items-center gap-4">
+                            <span class="text-slate-500 font-bold w-6">#{{ loop.index + 3 }}</span>
+                            <div class="w-10 h-10 bg-slate-700 rounded-full flex items-center justify-center font-bold border border-slate-600">
+                                {{ u.full_name[0] }}
+                            </div>
+                            <div>
+                                <p class="font-bold text-sm mb-0">{{ u.full_name }}</p>
+                                <div class="flex gap-3 text-[10px] uppercase font-bold tracking-tighter">
+                                    <span class="text-emerald-400">📈 +8% Доход</span>
+                                    <span class="text-slate-400">💰 {{ "{:,.0f}".format(u.portfolio) }} ₸</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <p class="font-manrope text-sm text-blue-400">{{ "{:,.0f}".format(u.portfolio * 10) }} XP</p>
+                            <p class="text-[10px] text-slate-500 uppercase">{{ get_lvl_data(u.level).name }}</p>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- RIGHT: USER STATS & ACTIVITY -->
+            <div class="lg:col-span-4 space-y-6">
+                
+                <!-- YOUR RANK CARD -->
+                <div class="glass p-6 border-blue-500/30 shadow-lg shadow-blue-500/10" data-aos="fade-left">
+                    <h3 class="text-lg mb-4">Твой рейтинг</h3>
+                    <div class="flex items-center justify-between mb-6">
+                        <div class="flex items-center gap-4">
+                            <div class="text-3xl font-manrope">#{{ rank }}</div>
+                            <span class="rank-up font-bold"><i class="bi bi-caret-up-fill"></i> +2</span>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-xs text-slate-400 uppercase">Уровень</p>
+                            <p class="font-bold">{{ lvl_info.icon }} {{ lvl_info.name }}</p>
+                        </div>
+                    </div>
+                    
+                    <div class="xp-bar-bg mb-2">
+                        <div class="xp-bar-fill" style="width: 72%"></div>
+                    </div>
+                    <div class="flex justify-between text-[10px] uppercase font-bold text-slate-500">
+                        <span>7,420 XP</span>
+                        <span>10,000 XP</span>
+                    </div>
+
+                    <div class="mt-6 p-3 bg-blue-600/10 rounded-xl border border-blue-500/20">
+                        <p class="text-xs mb-0">🤖 <span class="text-blue-200">AlemAI:</span> До Топ-5 осталось 2 дня при текущем темпе инвестиций!</p>
+                    </div>
+
+                    <button onclick="showTip()" class="w-full mt-6 bg-blue-600 hover:bg-blue-500 py-3 rounded-xl font-bold text-sm shadow-lg shadow-blue-600/30 transition">
+                        🎯 Подняться в рейтинге
+                    </button>
+                    <p id="rankTip" class="text-center text-[11px] text-emerald-400 mt-3 font-bold hidden animate-pulse">
+                        Инвестируй ещё 300 ₸ и получи +120 XP!
+                    </p>
+                </div>
+
+                <!-- ACHIEVEMENTS -->
+                <div class="glass p-6">
+                    <h4 class="text-sm font-bold text-slate-400 uppercase mb-4 tracking-wider">Достижения</h4>
+                    <div class="flex flex-wrap gap-2">
+                        <span class="glass px-3 py-2 text-xl" title="Первая инвестиция">🏆</span>
+                        <span class="glass px-3 py-2 text-xl" title="7 дней подряд">🔥</span>
+                        <span class="glass px-3 py-2 text-xl" title="Собрал 10000 ₸">💎</span>
+                        <span class="glass px-3 py-2 text-xl opacity-20" title="Топ-10 недели">⚡</span>
+                    </div>
+                </div>
+
+                <!-- ACTIVITY FEED -->
+                <div class="glass p-6">
+                    <h4 class="text-sm font-bold text-slate-400 uppercase mb-4 tracking-wider">Активность</h4>
+                    <div class="space-y-4">
+                        {% for act in activities %}
+                        <div class="flex gap-3 items-start border-l-2 border-slate-700 pl-4 py-1">
+                            <span class="text-sm">{{ act.icon }}</span>
+                            <p class="text-xs text-slate-300 leading-tight mb-0">{{ act.text }}</p>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script>
+        AOS.init({ duration: 800, once: true });
+
+        function showTip() {
+            const tip = document.getElementById('rankTip');
+            tip.classList.toggle('hidden');
+        }
+    </script>
+</body>
+</html>

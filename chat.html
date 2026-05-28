@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AlemAI - Твой финансовый мозг</title>
+    
+    <!-- Стек технологий для дизайна -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Manrope:wght@700;800&display=swap');
+        
+        :root {
+            --bg: #0F172A;
+            --card: rgba(30, 41, 59, 0.7);
+            --accent: #3B82F6;
+            --text: #F8FAFC;
+        }
+
+        body {
+            background-color: var(--bg);
+            font-family: 'Inter', sans-serif;
+            color: var(--text);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .glass {
+            background: var(--card);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .chat-container {
+            flex: 1;
+            overflow-y: auto;
+            scrollbar-width: thin;
+            scrollbar-color: #334155 transparent;
+        }
+
+        .bubble-bot {
+            background: var(--card);
+            border-radius: 24px 24px 24px 4px;
+            border: 1px solid rgba(59, 130, 246, 0.2);
+        }
+
+        .bubble-user {
+            background: linear-gradient(135deg, #3B82F6 0%, #2563EB 100%);
+            border-radius: 24px 24px 4px 24px;
+            color: white;
+        }
+
+        .input-glass {
+            background: rgba(15, 23, 42, 0.8);
+            border: 1px solid #334155;
+            border-radius: 20px;
+            transition: 0.3s;
+        }
+        .input-glass:focus-within {
+            border-color: var(--accent);
+            box-shadow: 0 0 15px rgba(59, 130, 246, 0.3);
+        }
+
+        .typing-indicator span {
+            width: 4px; height: 4px; background: var(--accent);
+            border-radius: 50%; display: inline-block;
+            animation: bounce 1.4s infinite ease-in-out both;
+        }
+        @keyframes bounce { 0%, 80%, 100% { transform: scale(0); } 40% { transform: scale(1); } }
+
+        h1, h2, .font-manrope { font-family: 'Manrope', sans-serif; font-weight: 800; }
+    </style>
+</head>
+<body class="bg-slate-950">
+    
+    <!-- Header -->
+    <header class="glass sticky top-0 z-50 px-6 py-4 flex justify-between items-center">
+        <div class="flex items-center gap-3">
+            <a href="/" class="text-slate-400 hover:text-white transition"><i class="bi bi-chevron-left text-xl"></i></a>
+            <div>
+                <h1 class="text-xl leading-none">AlemAI</h1>
+                <div class="flex items-center gap-1.5 mt-1">
+                    <span class="w-2 h-2 bg-emerald-500 rounded-full animate-pulse"></span>
+                    <span class="text-[10px] text-emerald-400 uppercase font-bold tracking-tighter">В сети</span>
+                </div>
+            </div>
+        </div>
+        <a href="{{ url_for('clear_chat') }}" class="text-xs text-slate-400 hover:text-red-400 transition uppercase font-bold">Очистить историю</a>
+    </header>
+
+    <!-- Chat Area -->
+    <main class="chat-container px-4 py-6 space-y-6" id="chatbox">
+        
+        <!-- Welcome Message -->
+        <div class="flex justify-start" data-aos="fade-right">
+            <div class="max-w-[85%] bubble-bot p-4 shadow-xl">
+                <p class="text-sm leading-relaxed">Привет! Я **AlemAI** 🤖. Твой персональный финансовый ассистент. Могу проанализировать твои траты, объяснить, что такое ETF, или посчитать твою будущую прибыль. О чем хочешь поговорить?</p>
+            </div>
+        </div>
+
+        <!-- History -->
+        <div class="space-y-6">
+            {% for msg in chat_history %}
+            <div class="flex {% if msg.sender == 'user' %}justify-end{% else %}justify-start{% endif %}" data-aos="zoom-in">
+                <div class="max-w-[85%] p-4 shadow-lg {% if msg.sender == 'user' %}bubble-user{% else %}bubble-bot{% endif %}">
+                    <p class="text-sm whitespace-pre-wrap">{{ msg.text }}</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </main>
+
+    <!-- Bottom Controls -->
+    <footer class="p-4 space-y-4">
+        <!-- Quick Reply Chips -->
+        <div class="flex gap-2 overflow-x-auto pb-2 no-scrollbar">
+            <button onclick="setQuery('Что такое ETF?')" class="glass px-4 py-2 rounded-full text-xs whitespace-nowrap hover:border-blue-500 transition">📦 Что такое ETF?</button>
+            <button onclick="setQuery('Проанализируй мои расходы')" class="glass px-4 py-2 rounded-full text-xs whitespace-nowrap hover:border-blue-500 transition">📊 Анализ трат</button>
+            <button onclick="setQuery('Как накопить 50 000 ₸?')" class="glass px-4 py-2 rounded-full text-xs whitespace-nowrap hover:border-blue-500 transition">🎯 Как накопить?</button>
+        </div>
+
+        <!-- Input Form -->
+        <form method="POST" class="flex items-center gap-2">
+            <div class="input-glass flex-1 flex items-center px-4 py-2">
+                <input type="text" name="message" id="messageInput" 
+                       class="bg-transparent border-none outline-none w-full text-sm text-white placeholder-slate-500 py-2"
+                       placeholder="Спроси AlemAI..." required autocomplete="off">
+                <button type="button" class="text-slate-400 hover:text-blue-400 transition ml-2">
+                    <i class="bi bi-camera text-xl"></i>
+                </button>
+            </div>
+            <button type="submit" class="bg-blue-600 hover:bg-blue-500 text-white w-12 h-12 rounded-2xl flex items-center justify-center shadow-lg shadow-blue-600/30 transition">
+                <i class="bi bi-send-fill"></i>
+            </button>
+        </form>
+    </footer>
+
+    <script>
+        AOS.init({ duration: 400, once: true });
+
+        // Auto-scroll to bottom
+        const chatbox = document.getElementById('chatbox');
+        chatbox.scrollTop = chatbox.scrollHeight;
+
+        function setQuery(text) {
+            document.getElementById('messageInput').value = text;
+            document.querySelector('form').submit();
+        }
+    </script>
+</body>
+</html>

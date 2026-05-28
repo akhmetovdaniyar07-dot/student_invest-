@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Руководство - StudInvest</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body { background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%); min-height: 100vh; font-family: 'Inter', sans-serif; }
+        .guide-card { background: white; border: none; border-radius: 25px; box-shadow: 0 15px 35px rgba(0,0,0,0.05); transition: 0.3s; }
+        .step-num { width: 40px; height: 40px; background: #6366f1; color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; margin-bottom: 15px; }
+        .accent-text { color: #6366f1; font-weight: bold; }
+    </style>
+</head>
+<body class="p-4">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h1 class="fw-bold display-5">Как работает <span class="text-info">StudInvest</span>?</h1>
+            <p class="text-muted fs-5">Твой гид по миру студенческих микро-инвестиций</p>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="card guide-card p-4 h-100">
+                    <div class="step-num">1</div>
+                    <h4>Округление сдачу</h4>
+                    <p>Ты делаешь обычную покупку, например, кофе за <span class="accent-text">450 ₸</span>. Система автоматически округляет её до <span class="accent-text">500 ₸</span>.</p>
+                    <p class="small text-muted">Разница в 50 ₸ незаметно отправляется в твой инвест-фонд.</p>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card guide-card p-4 h-100">
+                    <div class="step-num">2</div>
+                    <h4>Рыночный рост</h4>
+                    <p>Твои накопления не просто лежат — они растут вместе с рынком. Мы симулируем доходность, чтобы ты видел, как работает сложный процент.</p>
+                    <i class="bi bi-graph-up-arrow text-success fs-1"></i>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card guide-card p-4 h-100">
+                    <div class="step-num">3</div>
+                    <h4>Помощь ИИ</h4>
+                    <p>Наш ИИ-советник анализирует твои траты и дает мудрые советы, помогая быстрее достичь твоей финансовой цели.</p>
+                    <p class="small text-muted">Спрашивай его о чем угодно в разделе "ИИ Чат".</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="card guide-card p-5 mt-5 text-center">
+            <h2 class="fw-bold mb-4">Готов начать копить?</h2>
+            <div class="row justify-content-center">
+                <div class="col-md-8">
+                    <div class="alert alert-info border-0 rounded-4">
+                        <i class="bi bi-lightbulb me-2"></i>
+                        <strong>Лайфхак:</strong> Чем чаще ты делаешь небольшие покупки через приложение, тем быстрее растет твой портфель за счет "умной сдачи".
+                    </div>
+                </div>
+            </div>
+            <div class="mt-4">
+                <a href="{{ url_for('index') }}" class="btn btn-primary btn-lg px-5 rounded-pill shadow">На главную</a>
+            </div>
+        </div>
+        
+        <div class="text-center mt-4 mb-5">
+            <p class="text-muted small">© 2024 StudInvest Team. Инвестируй в свое будущее сегодня.</p>
+        </div>
+    </div>
+</body>
+</html>

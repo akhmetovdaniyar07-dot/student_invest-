@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Кошелек - StudInvest</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Manrope:wght@700;800&display=swap');
+        :root { 
+            --bg: #0F172A;
+            --card: #1E293B;
+            --accent: #3B82F6;
+            --success: #22C55E;
+            --danger: #EF4444;
+            --text: #F8FAFC;
+        }
+        body { background: var(--bg); font-family: 'Inter', sans-serif !important; color: var(--text); }
+        
+        h1, h2, h3, h4, h5, h6, .navbar-brand { 
+            font-family: 'Manrope', sans-serif !important; 
+            font-weight: 800; 
+            color: var(--text) !important;
+        }
+        .text-muted { color: #94A3B8 !important; }
+        
+        .navbar-custom { background: rgba(15, 23, 42, 0.9); border-bottom: 1px solid #334155; }
+        .glass-card { background: var(--card); border: 1px solid #334155; border-radius: 2rem; padding: 20px; transition: 0.3s; }
+        
+        /* Premium Balance Card */
+        .balance-premium {
+            background: linear-gradient(135deg, #3B82F6, #8B5CF6);
+            border-radius: 28px;
+            padding: 35px;
+            color: white;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 20px 40px rgba(59, 130, 246, 0.3);
+        }
+        .balance-premium::after {
+            content: ""; position: absolute; right: -50px; top: -50px; width: 150px; height: 150px;
+            background: rgba(255,255,255,0.1); border-radius: 50%;
+        }
+
+        /* Circle Action Buttons */
+        .action-btn-circle {
+            width: 85px; height: 85px; border-radius: 50%;
+            background: #1E293B; border: 1px solid #334155;
+            color: white; display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            transition: 0.3s; text-decoration: none; cursor: pointer;
+        }
+        .action-btn-circle:hover { background: var(--accent); transform: scale(1.1); color: white; }
+        .action-btn-circle i { font-size: 1.8rem; margin-bottom: 4px; }
+
+        /* Goal Progress */
+        .goal-bar { height: 12px; background: #334155; border-radius: 10px; }
+        .goal-progress { height: 100%; background: var(--success); border-radius: 10px; width: 17%; }
+
+        .transaction-item { border-bottom: 1px solid #334155; padding: 12px 0; }
+        .transaction-item:last-child { border-bottom: none; }
+        
+        .text-accent { color: var(--accent); }
+    </style>
+</head>
+<body class="pb-5">
+    <nav class="navbar navbar-expand-lg navbar-dark navbar-custom sticky-top shadow-sm">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="{{ url_for('index') }}">StudInvest</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('index') }}"><i class="bi bi-grid-1x2-fill me-1"></i> Дашборд</a></li>
+                    <li class="nav-item"><a class="nav-link active" href="{{ url_for('wallet') }}"><i class="bi bi-wallet2 me-1"></i> Кошелек</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('services') }}"><i class="bi bi-rocket-takeoff me-1"></i> Инвест</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('leaderboard') }}"><i class="bi bi-trophy me-1"></i> Топ</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <div class="mb-4" data-aos="fade-down">
+            <a href="{{ url_for('index') }}" class="btn btn-white shadow-sm rounded-pill px-4 fw-bold border-0" style="background: white;">
+                <i class="bi bi-arrow-left me-2 text-primary"></i>На главную
+            </a>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, message in messages %}
+              <div class="alert alert-{{ category }} alert-dismissible fade show rounded-4">{{ message }}</div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+
+        <h2 class="fw-bold mb-4">Управление счетами</h2> 
+        
+        <div class="row g-4" data-aos="fade-up">
+            <!-- Карта и Переводы -->
+            <div class="col-md-12">
+                <div class="row g-4 mb-4">
+                    <!-- Визуализация карты / Добавление карты -->
+                    <div class="col-md-6">
+                        {% if user.linked_cards_json and user.linked_cards_json != '[]' %}
+                        {% set cards = user.linked_cards_json | from_json %}
+                        {% for card in cards %}
+                        <div class="card card-visa p-4 border-0 shadow-lg">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="fw-bold">StudCard Gold</span>
+                                <i class="bi bi-wifi fs-4"></i>
+                            </div>
+                            <div class="h4 mt-4 mb-4">**** **** **** {{ user.phone[-4:] }}</div>
+                            <div class="d-flex justify-content-between align-items-end">
+                                <div>
+                                    <div class="text-uppercase small opacity-75">Владелец</div>
+                                    <div class="fw-bold">{{ user.full_name }}</div>
+                                </div>
+                                <img src="https://upload.wikimedia.org/wikipedia/commons/5/5e/Visa_Inc._logo.svg" height="25" style="filter: brightness(0) invert(1);">
+                            </div>
+                        </div>
+                        {% endfor %}
+                        {% else %}
+                        <div class="card glass-card p-3 h-100 text-center d-flex flex-column justify-content-center align-items-center">
+                            <i class="bi bi-credit-card-fill display-4 text-muted mb-3"></i>
+                            <h5 class="fw-bold mb-3">У вас нет привязанных карт</h5>
+                            <button type="button" class="btn btn-primary px-4 py-2" data-bs-toggle="modal" data-bs-target="#addCardModal">
+                                <i class="bi bi-plus-circle me-2"></i>Привязать карту
+                            </button>
+                        </div>
+                        {% endif %}
+                    </div>
+                    <!-- Секция перевода -->
+                    <div class="col-md-6">
+                        <div class="card glass-card p-3 h-100 border-0">
+                            <h6 class="fw-bold mb-2"><i class="bi bi-arrow-left-right text-primary me-2"></i>Перевод по номеру</h6>
+                            <form action="{{ url_for('transfer') }}" method="POST" class="mb-3">
+                                <div class="mb-3">
+                                    <input type="text" name="phone" class="form-control" placeholder="Номер телефона получателя" required>
+                                </div>
+                                <div class="mb-2">
+                                    <div class="input-group">
+                                        <input type="number" name="amount" class="form-control" placeholder="Сумма перевода" required>
+                                        <span class="input-group-text bg-white border-start-0">₸</span>
+                                    </div>
+                                </div>
+                                <button type="submit" class="btn btn-primary w-100 py-2">Перевести деньги</button>
+                            </form>
+                            <h6 class="fw-bold mb-2"><i class="bi bi-phone text-success me-2"></i>Оплата услуг</h6>
+                            <form action="{{ url_for('pay_service') }}" method="POST">
+                                <input type="hidden" name="service_name" value="Мобильная связь">
+                                <div class="mb-2">
+                                    <input type="text" class="form-control" placeholder="Номер телефона" required>
+                                </div>
+                                <div class="mb-3">
+                                    <div class="input-group">
+                                        <input type="number" name="amount" class="form-control" placeholder="Сумма пополнения" required>
+                                        <span class="input-group-text bg-white border-start-0">₸</span>
+                                    </div>
+                                </div>
+                                <button type="submit" class="btn btn-success w-100 py-2">Оплатить связь</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Основной баланс -->
+            <div class="col-md-4">
+                <div class="card glass-card h-100 border-top border-primary border-4 p-3">
+                    <h6 class="text-muted mb-1">Баланс</h6>
+                    <h4 class="fw-bold text-primary mb-3">{{ user.balance }} ₸</h4>
+                    <form action="{{ url_for('deposit') }}" method="POST" class="mb-1">
+                        <input type="number" name="amount" class="form-control mb-1" placeholder="Сумма пополнения" required>
+                        <button type="submit" class="btn btn-primary w-100 rounded-3">Пополнить</button>
+                    </form>
+                    <form action="{{ url_for('withdraw') }}" method="POST">
+                        <input type="number" name="amount" class="form-control mb-2 rounded-3" placeholder="Сумма вывода" required>
+                        <button type="submit" class="btn btn-outline-danger w-100 rounded-3">Вывести</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Инвест фонд -->
+            <div class="col-md-4">
+                <div class="card glass-card p-3 h-100 border-top border-success border-4">
+                    <h6 class="text-muted mb-1">Инвестиционный фонд</h6>
+                    <h4 class="fw-bold text-success mb-2">{{ user.portfolio }} ₸</h4>
+                    <p class="x-small text-muted mb-2" style="font-size: 0.75rem;">Деньги, работающие на рынке.</p>
+                    <form action="{{ url_for('portfolio_withdraw') }}" method="POST" class="mt-auto">
+                        <input type="number" name="amount" class="form-control mb-2 rounded-3" placeholder="Сумма снятия" required>
+                        <button type="submit" class="btn btn-success w-100 rounded-3">Снять на баланс</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Депозиты -->
+            <div class="col-md-4">
+                <div class="card glass-card p-3 h-100 border-top border-info border-4">
+                    <h6 class="text-muted mb-1">Депозиты</h6>
+                    <h4 class="fw-bold text-info mb-2">{{ user.deposit }} ₸</h4>
+                    <p class="x-small text-muted mb-2" style="font-size: 0.75rem;">Ваши стабильные накопления.</p>
+                    <form action="{{ url_for('deposit_withdraw') }}" method="POST" class="mt-auto">
+                        <input type="number" name="amount" class="form-control mb-2 rounded-3" placeholder="Сумма снятия" required>
+                        <button type="submit" class="btn btn-info text-white w-100 rounded-3">Снять на баланс</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Add Card -->
+    <div class="modal fade" id="addCardModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content glass-card p-4" style="background: var(--card);">
+                <div class="modal-header border-0 p-0 mb-3">
+                    <h5 class="fw-bold">Привязать новую карту</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form action="{{ url_for('add_card') }}" method="POST">
+                    <div class="mb-3"><input type="text" name="card_holder" class="form-control bg-dark border-secondary text-white" placeholder="Имя владельца (как на карте)" required></div>
+                    <div class="mb-3"><input type="text" name="card_number" class="form-control bg-dark border-secondary text-white" placeholder="Номер карты (16 цифр)" pattern="\d{16}" maxlength="16" required></div>
+                    <div class="row mb-3">
+                        <div class="col-6"><input type="text" name="expiry_date" class="form-control bg-dark border-secondary text-white" placeholder="ММ/ГГ" pattern="\d{2}/\d{2}" maxlength="5" required></div>
+                        <div class="col-6"><input type="text" name="cvv" class="form-control bg-dark border-secondary text-white" placeholder="CVV" pattern="\d{3,4}" maxlength="4" required></div>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100 py-2 fw-bold shadow-sm">Привязать</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script>
+        AOS.init({ duration: 800, once: true });
+    </script>
+</body>
+</html>

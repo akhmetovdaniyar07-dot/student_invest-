@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>История операций - StudInvest</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@700;800&display=swap');
+        :root { --bg: #0F172A; --card: #1E293B; --accent: #3B82F6; --text: #F8FAFC; }
+        body { background-color: var(--bg); font-family: 'Inter', sans-serif; color: var(--text); background-image: radial-gradient(circle at 50% 0%, #1e293b 0%, #0f172a 100%); min-height: 100vh; }
+        h1, h2, .font-manrope { font-family: 'Manrope', sans-serif; font-weight: 800; }
+        .glass { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 24px; }
+        .transaction-card { transition: 0.3s; border-bottom: 1px solid rgba(255,255,255,0.05); }
+        .transaction-card:hover { background: rgba(255,255,255,0.02); }
+        .transaction-card:last-child { border-bottom: none; }
+    </style>
+</head>
+<body class="pb-10">
+    <div class="container mx-auto px-4 pt-6">
+        <!-- Header -->
+        <div class="flex justify-between items-center mb-8">
+            <a href="/" class="glass px-4 py-2 flex items-center gap-2 hover:bg-slate-800 transition">
+                <i class="bi bi-chevron-left"></i> Дашборд
+            </a>
+            <h1 class="text-2xl text-white">История операций</h1>
+            <a href="/history/clear" class="text-red-400 hover:text-red-300 text-sm font-bold uppercase tracking-tighter">Очистить</a>
+        </div>
+
+        <div class="max-w-3xl mx-auto">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+              {% if messages %}
+                {% for category, message in messages %}
+                  <div class="mb-6 p-4 glass border-blue-500/30 text-blue-400 text-sm rounded-2xl text-center">
+                    {{ message }}
+                  </div>
+                {% endfor %}
+              {% endif %}
+            {% endwith %}
+
+            <div class="glass overflow-hidden">
+                {% if not history %}
+                <div class="p-20 text-center text-slate-500">
+                    <i class="bi bi-clock-history text-5xl mb-4 block opacity-20"></i>
+                    <p>Тут пока пусто. Время сделать первую инвестицию!</p>
+                </div>
+                {% else %}
+                    {% for t in history %}
+                    <div class="transaction-card p-5 flex justify-between items-center">
+                        <div class="flex items-center gap-4">
+                            <div class="w-12 h-12 rounded-2xl flex items-center justify-center 
+                                {% if 'вх.' in t.type or 'Бонус' in t.type or 'Пополнение' in t.type or t.invested_amount > 0 %}
+                                    bg-emerald-500/10 text-emerald-400
+                                {% elif 'Перевод' in t.type %}
+                                    bg-blue-500/10 text-blue-400
+                                {% else %}
+                                    bg-slate-700/50 text-slate-400
+                                {% endif %}">
+                                <i class="bi fs-5 
+                                    {% if 'вх.' in t.type %}bi-arrow-down-left
+                                    {% elif 'Перевод' in t.type %}bi-arrow-right-short
+                                    {% elif 'Покупка' in t.type %}bi-cart
+                                    {% else %}bi-cash-stack{% endif %}"></i>
+                            </div>
+                            <div>
+                                <p class="font-bold text-white mb-0">{{ t.type }}</p>
+                                <p class="text-xs text-slate-500 uppercase tracking-tighter font-semibold">
+                                    {{ t.category }} • {{ t.timestamp.strftime("%d.%m.%Y %H:%M") }}
+                                </p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <p class="font-manrope text-lg mb-0 
+                                {% if 'вх.' in t.type or 'Бонус' in t.type or 'Пополнение' in t.type or t.invested_amount > 0 %}
+                                    text-emerald-400
+                                {% else %}
+                                    text-white
+                                {% endif %}">
+                                {% if 'вх.' in t.type or 'Бонус' in t.type or 'Пополнение' in t.type %}+{% elif t.invested_amount > 0 %}+{% else %}-{% endif %}
+                                {{ "{:,.0f}".format(t.invested_amount if t.invested_amount > 0 else t.purchase_amount) }} ₸
+                            </p>
+                            {% if t.invested_amount > 0 and 'Покупка' in t.type %}
+                            <p class="text-[10px] text-emerald-500/70 font-bold uppercase">В инвест-фонд</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Дашборд - StudInvest</title>
+    <!-- Подключение шрифтов и иконок -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@700;800&display=swap');
+
+        :root { 
+            --bg: #0F172A;
+            --card: #1E293B;
+            --accent: #3B82F6;
+            --success: #22C55E;
+            --danger: #EF4444;
+            --text: #F8FAFC;
+            --glass: rgba(15, 23, 42, 0.7);
+        }
+
+        body { 
+            background-color: var(--bg);
+            font-family: 'Inter', sans-serif;
+            color: var(--text);
+            overflow-x: hidden;
+        }
+        
+        h1, h2, h3, h4, h5, h6, .navbar-brand { 
+            font-family: 'Manrope', sans-serif; 
+            font-weight: 800; 
+            color: var(--text) !important;
+        }
+        
+        .text-muted { color: #94A3B8 !important; }
+
+        /* Premium Navbar Style */
+        .navbar-custom { 
+            background: var(--glass); 
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08); 
+            padding: 15px 0;
+            transition: 0.3s;
+        }
+        .navbar-custom .nav-link { 
+            color: #94A3B8; 
+            font-weight: 500; 
+            margin: 0 10px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .navbar-custom .nav-link:hover {
+            transform: translateY(-2px) scale(1.03);
+            color: #60A5FA !important;
+        }
+        .navbar-custom .nav-link.active { 
+            color: #60A5FA !important;
+            border-bottom: 2px solid var(--accent);
+            text-shadow: 0 0 15px rgba(59, 130, 246, 0.4);
+        }
+
+        .ai-status {
+            font-size: 0.7rem;
+            background: rgba(34, 197, 94, 0.1);
+            color: var(--success);
+            padding: 4px 10px;
+            border-radius: 20px;
+            border: 1px solid rgba(34, 197, 94, 0.2);
+        }
+
+        /* Стеклянные карточки (Glassmorphism) */
+        .glass-card { 
+            background: var(--card); 
+            border: 1px solid #334155; 
+            border-radius: 1.5rem; 
+            padding: 24px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .glass-card:hover { 
+            transform: translateY(-5px); 
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+            border-color: #475569;
+        }
+
+        /* Секция баланса */
+        .balance-main { 
+            font-size: 3.5rem; 
+            font-weight: 800; 
+            letter-spacing: -2px;
+            background: linear-gradient(to right, #fff, #94a3b8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .trend-badge {
+            background: rgba(34, 197, 94, 0.1);
+            color: var(--success);
+            padding: 6px 12px;
+            border-radius: 2rem;
+            font-size: 0.9rem;
+            display: inline-block;
+        }
+
+        /* Геймификация */
+        .xp-bar { height: 10px; background: #334155; border-radius: 10px; overflow: hidden; }
+        .xp-progress { 
+            height: 100%; 
+            background: linear-gradient(90deg, var(--accent), #818cf8); 
+            transition: width 1.5s ease-in-out; 
+        }
+
+        /* Alem AI Sidebar */
+        .ai-sidebar { 
+            border-left: 3px solid var(--accent); 
+            background: linear-gradient(180deg, #1E293B 0%, #0F172A 100%); 
+        }
+        .action-btn { 
+            background: #334155; 
+            border: 1px solid #475569;
+            border-radius: 1rem; 
+            color: white; 
+            padding: 12px; 
+            transition: 0.3s;
+            text-decoration: none;
+            display: block;
+            width: 100%;
+        }
+        .action-btn:hover { 
+            background: var(--accent); 
+            border-color: var(--accent);
+            color: white;
+        }
+
+        /* Календарь */
+        .calendar-grid { 
+            display: grid; 
+            grid-template-columns: repeat(7, 1fr); 
+            gap: 4px; 
+            text-align: center; 
+        }
+        .calendar-day { 
+            font-size: 0.7rem; 
+            padding: 5px; 
+            border-radius: 6px; 
+            color: #64748b;
+        }
+        .calendar-day.today { background: var(--accent); color: white; }
+
+        /* Floating AI */
+        .floating-ai {
+            position: fixed; bottom: 30px; right: 30px; width: 64px; height: 64px;
+            background: var(--accent); color: white; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.8rem; box-shadow: 0 10px 30px rgba(59, 130, 246, 0.5);
+            z-index: 1000; transition: 0.3s;
+        }
+        .floating-ai:hover { transform: scale(1.1) rotate(10deg); }
+
+        /* Footer Styles */
+        .footer-custom {
+            background: linear-gradient(180deg, #0F172A, #020617);
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            position: relative;
+        }
+        .footer-custom::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 50%; transform: translateX(-50%);
+            width: 80%; height: 1px;
+            background: linear-gradient(90deg, transparent, var(--accent), transparent);
+            filter: blur(2px); opacity: 0.3;
+        }
+        .hover-white:hover { color: white !important; }
+        .social-icon {
+            width: 38px; height: 38px; display: flex; align-items: center; justify-content: center;
+            background: rgba(255, 255, 255, 0.03); border-radius: 12px; transition: 0.3s; text-decoration: none;
+        }
+        .social-icon:hover { background: rgba(255, 255, 255, 0.08); transform: translateY(-3px); }
+        .x-small { font-size: 0.7rem; }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar navbar-expand-lg navbar-dark navbar-custom sticky-top shadow-2xl">
+        <div class="container">
+            <a class="navbar-brand fw-bold flex items-center gap-2" href="/">
+                <span class="text-2xl">🚀</span> <span class="tracking-tighter">StudentInvest</span>
+            </a>
+            
+            <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="bi bi-list fs-1 text-white"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav mx-auto">
+                    <li class="nav-item"><a class="nav-link active" href="/"><i class="bi bi-house"></i> Главная</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/wallet"><i class="bi bi-wallet2"></i> Кошелек</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/services"><i class="bi bi-graph-up"></i> Инвест</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/chat"><i class="bi bi-robot"></i> AlemAI</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/leaderboard"><i class="bi bi-trophy"></i> Топ</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/profile"><i class="bi bi-person"></i> Профиль</a></li>
+                </ul>
+                <div class="d-flex align-items-center gap-3">
+                    <div class="ai-status hidden md:block">🤖 Анализ: ON</div>
+                    <div class="flex items-center gap-3 text-slate-400">
+                        <i class="bi bi-bell hover:text-white cursor-pointer transition"></i>
+                        <i class="bi bi-gear hover:text-white cursor-pointer transition"></i>
+                        <i class="bi bi-moon hover:text-white cursor-pointer transition"></i>
+                        <a href="/profile" class="w-8 h-8 rounded-full bg-blue-600 flex items-center justify-center text-white fw-bold text-xs border border-white/20 hover:scale-110 transition">
+                            {{ profile.nickname[0] if profile.nickname else user.full_name[0] }}
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <a href="/chat" class="floating-ai">
+        <i class="bi bi-robot"></i>
+    </a>
+
+    <div class="container mt-4">
+        <div class="row g-4">
+            
+            <!-- ЛЕВАЯ КОЛОНКА: БАЛАНС И ГРАФИКИ -->
+            <div class="col-lg-8">
+                
+                <!-- ГЛАВНЫЙ БАЛАНС -->
+                <div class="glass-card text-center mb-4 py-5" data-aos="zoom-in">
+                    <p class="text-muted text-uppercase fw-bold small mb-2 tracking-widest">Текущие активы</p>
+                    <div class="balance-main">₸ {{ "{:,.0f}".format(total_assets) }}</div>
+                    <div class="mt-3">
+                        <span class="trend-badge" style="{% if growth_pct < 0 %}background: rgba(239, 68, 68, 0.1); color: var(--danger);{% endif %}">
+                            <i class="bi bi-graph-{% if growth_pct >= 0 %}up{% else %}down{% endif %}-arrow me-1"></i> 
+                            {% if growth_pct > 0 %}+{% endif %}{{ "{:.1f}".format(growth_pct) }}% за неделю
+                        </span>
+                    </div>
+                </div>
+
+                <div class="row g-4">
+                    <!-- КРУГОВАЯ ДИАГРАММА -->
+                    <div class="col-md-6" data-aos="fade-up" data-aos-delay="100">
+                        <div class="glass-card h-100">
+                            <h6 class="text-muted mb-4 text-uppercase">Структура портфеля</h6>
+                            <div style="height: 180px;">
+                                <canvas id="pieChart"></canvas>
+                            </div>
+                            <div class="mt-4 small">
+                                <div class="d-flex justify-content-between mb-1">
+                                    <span><i class="bi bi-circle-fill text-primary me-2"></i> Баланс</span>
+                                    <span>{{ profile.balance }} ₸</span>
+                                </div>
+                                <div class="d-flex justify-content-between">
+                                    <span><i class="bi bi-circle-fill text-success me-2"></i> Инвест</span>
+                                    <span>{{ profile.portfolio }} ₸</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ГЕЙМИФИКАЦИЯ -->
+                    <div class="col-md-6" data-aos="fade-up" data-aos-delay="200">
+                        <div class="glass-card h-100">
+                            <h6 class="text-muted mb-3 text-uppercase">Прогресс инвестора</h6>
+                            <div class="d-flex justify-content-between align-items-end mb-2">
+                                <h3 class="mb-0 fw-bold">{{ badge.name }}</h3>
+                                <span class="text-muted small">Lvl {{ profile.level }}</span>
+                            </div>
+                            <div class="xp-bar mb-3">
+                                <div class="xp-progress" style="width: {{ (xp_current/xp_needed)*100 }}%"></div>
+                            </div>
+                            <p class="small text-muted mb-4">До {{ profile.level + 1 }} уровня осталось {{ xp_needed - xp_current }} XP</p>
+                            
+                            <div class="bg-dark bg-opacity-50 p-3 rounded-4 d-flex align-items-center">
+                                <span class="fs-2 me-3">{{ streak }}🔥</span>
+                                <div>
+                                    <div class="fw-bold">Серия накоплений</div>
+                                    <div class="small text-muted">Ты в ударе!</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ОСНОВНОЙ ГРАФИК -->
+                <div class="glass-card mt-4" data-aos="fade-up">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h6 class="text-muted text-uppercase mb-0">Динамика роста</h6>
+                        <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25">Live</span>
+                    </div>
+                    <canvas id="investChart" height="120"></canvas>
+                </div>
+            </div>
+
+            <!-- ПРАВАЯ КОЛОНКА: AI И ДЕЙСТВИЯ -->
+            <div class="col-lg-4">
+                
+                <!-- ALEM AI -->
+                <div class="glass-card ai-sidebar mb-4" data-aos="fade-left">
+                    <div class="d-flex align-items-center mb-4">
+                        <div class="bg-primary bg-opacity-20 rounded-circle p-2 me-3">
+                            <i class="bi bi-stars text-primary fs-4"></i>
+                        </div>
+                        <h5 class="mb-0">Alem AI</h5>
+                    </div>
+                    
+                    <div class="bg-dark bg-opacity-40 p-3 rounded-4 mb-4 border border-secondary border-opacity-25">
+                        <p class="small mb-0 fst-italic text-info">
+                            <i class="bi bi-chat-left-quote me-1"></i> {{ advice }}
+                        </p>
+                    </div>
+
+                    <div class="row g-3 mb-4 text-center">
+                        <div class="col-4">
+                            <div class="text-muted x-small text-uppercase">Риск</div>
+                            <div class="text-success small fw-bold">Низкий</div>
+                        </div>
+                        <div class="col-4">
+                            <div class="text-muted x-small text-uppercase">Прогноз</div>
+                            <div class="text-accent small fw-bold">Рост</div>
+                        </div>
+                        <div class="col-4">
+                            <div class="text-muted x-small text-uppercase">Анализ</div>
+                            <div class="text-warning small fw-bold">88%</div>
+                        </div>
+                    </div>
+
+                    <hr class="border-secondary opacity-25">
+                    <h6 class="small fw-bold text-muted mb-3">БЫСТРЫЕ ДЕЙСТВИЯ</h6>
+                    <div class="row g-2">
+                        <div class="col-6">
+                            <button class="action-btn text-center" data-bs-toggle="modal" data-bs-target="#payModal">
+                                <i class="bi bi-phone mb-1 d-block"></i> Связь
+                            </button>
+                        </div>
+                        <div class="col-6">
+                            <a href="/services" class="action-btn text-center">
+                                <i class="bi bi-gear mb-1 d-block"></i> Опции
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- МИНИ КАЛЕНДАРЬ -->
+                    <div class="mt-5">
+                        <div class="d-flex justify-content-between mb-3 align-items-center">
+                            <h6 class="small fw-bold text-muted text-uppercase mb-0">Активность</h6>
+                            <span id="calendarMonth" class="x-small text-muted"></span>
+                        </div>
+                        <div class="calendar-grid" id="calendarGrid"></div>
+                    </div>
+                </div>
+
+                <!-- ПОСЛЕДНИЕ ТРАНЗАКЦИИ -->
+                <div class="glass-card" data-aos="fade-left" data-aos-delay="100">
+                    <h6 class="text-muted text-uppercase mb-4">История</h6>
+                    {% for t in all_history[:4] %}
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <div class="d-flex align-items-center">
+                            <div class="bg-secondary bg-opacity-20 rounded-3 p-2 me-3">
+                                <i class="bi bi-arrow-{{ 'up' if t.invested > 0 else 'down' }} text-{{ 'success' if t.invested > 0 else 'danger' }}"></i>
+                            </div>
+                            <div>
+                                <div class="small fw-bold">{{ t.type }}</div>
+                                <div class="x-small text-muted">{{ t.time }}</div>
+                            </div>
+                        </div>
+                        <div class="small fw-bold text-{{ 'success' if t.invested > 0 else 'light' }}">
+                            {{ t.invested if t.invested > 0 else t.purchase_amount }} ₸
+                        </div>
+                    </div>
+                    {% endfor %}
+                    <a href="/history" class="btn btn-sm btn-link text-accent w-100 p-0 mt-2 text-decoration-none small">Показать все</a>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- FOOTER SECTION -->
+    <footer class="footer-custom mt-5 pt-5 pb-4" data-aos="fade-up">
+        <div class="container">
+            <div class="row g-4">
+                <!-- Left: Logo & Slogan -->
+                <div class="col-lg-4 col-md-12 text-center text-lg-start">
+                    <a class="navbar-brand fw-bold flex items-center justify-center justify-lg-start gap-2 mb-3" href="/">
+                        <span class="text-3xl">🚀</span> <span class="tracking-tighter text-white">StudentInvest</span>
+                    </a>
+                    <p class="text-muted small pe-lg-5">Инвестируй в будущее с умом. AlemAI анализирует — ты растешь.</p>
+                    <div class="mt-4">
+                        <p class="x-small text-uppercase fw-bold text-slate-500 mb-2">Engineered by</p>
+                        <div class="d-inline-flex align-items-center gap-2 px-3 py-1 rounded-full bg-blue-500/10 border border-blue-500/20">
+                            <span class="text-xs fw-bold text-accent animate-pulse">Powered by AlemAI 🤖</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Center: Navigation -->
+                <div class="col-lg-4 col-md-6">
+                    <h6 class="text-white fw-bold mb-4 text-uppercase small tracking-widest text-center text-md-start">Навигация</h6>
+                    <ul class="list-unstyled row row-cols-2 g-2 text-center text-md-start">
+                        <li><a href="/" class="text-muted small text-decoration-none hover-white transition">Главная</a></li>
+                        <li><a href="/services" class="text-muted small text-decoration-none hover-white transition">Инвест</a></li>
+                        <li><a href="/chat" class="text-muted small text-decoration-none hover-white transition">AlemAI</a></li>
+                        <li><a href="/leaderboard" class="text-muted small text-decoration-none hover-white transition">Топ</a></li>
+                        <li><a href="/profile" class="text-muted small text-decoration-none hover-white transition">Профиль</a></li>
+                        <li><a href="/wallet" class="text-muted small text-decoration-none hover-white transition">Кошелек</a></li>
+                    </ul>
+                </div>
+
+                <!-- Right: Socials & AI Status -->
+                <div class="col-lg-4 col-md-6 text-center text-md-start">
+                    <h6 class="text-white fw-bold mb-4 text-uppercase small tracking-widest">Сообщество</h6>
+                    <div class="d-flex justify-content-center justify-content-md-start gap-3 mb-4">
+                        <a href="#" class="social-icon"><i class="bi bi-twitter text-info"></i></a>
+                        <a href="#" class="social-icon"><i class="bi bi-discord" style="color: #5865F2;"></i></a>
+                        <a href="#" class="social-icon"><i class="bi bi-instagram text-danger"></i></a>
+                        <a href="#" class="social-icon"><i class="bi bi-tiktok text-white"></i></a>
+                    </div>
+                    <div class="glass p-3 rounded-4 border-slate-700/50">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="text-xs text-slate-400">🤖 AlemAI Status</span>
+                            <span class="text-xs fw-bold text-success"><span class="w-2 h-2 bg-success rounded-full d-inline-block me-1 animate-pulse"></span> Online</span>
+                        </div>
+                        <p class="x-small text-slate-500 mb-0">Последний анализ: 2 минуты назад</p>
+                    </div>
+                </div>
+            </div>
+
+            <hr class="border-slate-800 my-5">
+
+            <!-- Bottom: Statistics & Copyright -->
+            <div class="row align-items-center g-3 mt-4">
+                <div class="col-12 text-center text-md-end">
+                    <p class="x-small text-slate-600 mb-0">© 2024 StudentInvest platform. All rights reserved.</p>
+                </div>
+            </div>
+
+            <!-- Mobile Minimalist Branding -->
+            <div class="d-md-none text-center mt-4 border-t border-slate-800 pt-4">
+                <div class="d-flex justify-content-center gap-4 text-slate-500 fs-4">
+                    <i class="bi bi-graph-up"></i>
+                    <i class="bi bi-robot text-accent"></i>
+                    <i class="bi bi-trophy"></i>
+                    <i class="bi bi-person"></i>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Модальное окно оплаты -->
+    <div class="modal fade" id="payModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content glass-card border-secondary" style="background: var(--card);">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title">Оплата связи</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <form action="{{ url_for('pay_service') }}" method="POST">
+                    <div class="modal-body">
+                        <input type="hidden" name="service_name" value="Мобильная связь">
+                        <div class="mb-3">
+                            <label class="form-label text-muted small">Номер телефона</label>
+                            <input type="text" class="form-control bg-dark border-secondary text-white" placeholder="8707..." required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label text-muted small">Сумма (₸)</label>
+                            <input type="number" name="amount" class="form-control bg-dark border-secondary text-white" placeholder="0" required>
+                        </div>
+                    </div>
+                    <div class="modal-footer border-0 pt-0">
+                        <button type="submit" class="btn btn-primary w-100 py-2">Оплатить сейчас</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+
+    <script>
+        // Инициализация анимаций
+        AOS.init({ duration: 800, once: true });
+
+        // КРУГОВАЯ ДИАГРАММА (Assets)
+        const pieCtx = document.getElementById('pieChart').getContext('2d');
+        new Chart(pieCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Баланс', 'Инвест', 'Депозит'],
+                datasets: [{
+                    data: [{{ profile.balance }}, {{ profile.portfolio }}, {{ profile.deposit }}],
+                    backgroundColor: ['#3B82F6', '#22C55E', '#8B5CF6'],
+                    hoverBackgroundColor: ['#60a5fa', '#4ade80', '#a78bfa'],
+                    borderWidth: 0,
+                    hoverOffset: 15
+                }]
+            },
+            options: {
+                plugins: { legend: { display: false } },
+                cutout: '75%',
+                responsive: true,
+                maintainAspectRatio: false
+            }
+        });
+
+        // ГРАФИК РОСТА (Linear)
+        const lineCtx = document.getElementById('investChart').getContext('2d');
+        const gradient = lineCtx.createLinearGradient(0, 0, 0, 300);
+        gradient.addColorStop(0, 'rgba(59, 130, 246, 0.4)');
+        gradient.addColorStop(1, 'rgba(59, 130, 246, 0)');
+
+        new Chart(lineCtx, {
+            type: 'line',
+            data: {
+                labels: {{ chart_labels | tojson }},
+                datasets: [{
+                    label: 'Капитал',
+                    data: {{ chart_values | tojson }},
+                    borderColor: '#3B82F6',
+                    borderWidth: 3,
+                    pointBackgroundColor: '#3B82F6',
+                    pointRadius: 0,
+                    pointHoverRadius: 6,
+                    fill: true,
+                    backgroundColor: gradient,
+                    tension: 0.4
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: { 
+                        grid: { color: 'rgba(255,255,255,0.05)' },
+                        ticks: { color: '#94A3B8', font: { size: 10 } }
+                    },
+                    x: { grid: { display: false }, ticks: { color: '#94A3B8', font: { size: 10 } } }
+                }
+            }
+        });
+
+        // РЕНДЕР МИНИ-КАЛЕНДАРЯ
+        function renderMiniCalendar() {
+            const grid = document.getElementById('calendarGrid');
+            const now = new Date();
+            const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+            const today = now.getDate();
+            
+            document.getElementById('calendarMonth').innerText = now.toLocaleString('ru', { month: 'long' });
+
+            for (let i = 1; i <= daysInMonth; i++) {
+                const dayDiv = document.createElement('div');
+                dayDiv.className = `calendar-day ${i === today ? 'today' : ''}`;
+                dayDiv.innerText = i;
+                grid.appendChild(dayDiv);
+            }
+        }
+        renderMiniCalendar();
+    </script>
+</body>
+</html>
